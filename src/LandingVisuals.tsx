@@ -3,7 +3,7 @@
  * with labels only: no balances, prices, yields or addresses are invented.
  */
 import { COMMIT_VAULTS } from '@/commitVaults'
-import { ArrowDownUp, AtSign, Copy, HandCoins, KeyRound, Link2, Receipt, Send as SendIcon, TrendingUp, Users, Wallet } from 'lucide-react'
+import { ArrowDownUp, AtSign, Copy, HandCoins, KeyRound, Link2, Receipt, Send as SendIcon, PiggyBank, Users, Wallet } from 'lucide-react'
 import { TokenEURC, TokenUSDC } from '@web3icons/react'
 import type { ComponentType, ReactNode } from 'react'
 import { VeltraIcon } from '@/VeltraMark'
@@ -255,7 +255,7 @@ export function WalletVisual() {
 export function HeroApp() {
   const side: [string, ComponentType<{ className?: string }>, boolean?][] = [
     ['Bills', Receipt], ['Send', SendIcon], ['Bulk', Users], ['Receive', HandCoins],
-    ['Swap', ArrowDownUp, true], ['Commit', TrendingUp], ['FairID', AtSign], ['Veltra', VeltraIcon],
+    ['Swap', ArrowDownUp, true], ['Commit', PiggyBank], ['FairID', AtSign], ['Veltra', VeltraIcon],
   ]
   return (
     <div role="img" aria-label="The Fairtab app: a sidebar with Bills, Send, Bulk, Receive, Swap, Commit, FairID and Veltra, showing the Swap screen" className="relative w-full">

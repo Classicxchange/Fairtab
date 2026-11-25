@@ -37,7 +37,7 @@ import {
   Plus, AlertTriangle, Receipt,
   Users, Wallet, CheckCircle2, Copy,
   Send, QrCode, Link2, ReceiptText, ChartCandlestick,
-  Sun, Moon, CircleUserRound, TrendingUp, ArrowLeftRight,
+  Sun, Moon, CircleUserRound, PiggyBank, ArrowLeftRight,
   List, PenLine, ArrowDownCircle, CircleCheckBig,
   Bell, ChevronLeft, ChevronRight, FileText,
   ChevronRight as ChevronRightIcon, AtSign, LifeBuoy,
@@ -1277,7 +1277,7 @@ export default function App() {
                 { key: 'bulk', label: 'Bulk send', icon: Users, active: tab === 'bulk', go: () => setTab('bulk') },
                 { key: 'receive', label: 'Receive', icon: QrCode, active: tab === 'receive', go: () => setTab('receive') },
                 { key: 'swap', label: 'Swap', icon: ArrowLeftRight, active: tab === 'swap', go: () => setTab('swap') },
-                { key: 'commit', label: 'Commit', icon: TrendingUp, active: tab === 'commit', go: () => setTab('commit') },
+                { key: 'commit', label: 'Commit', icon: PiggyBank, active: tab === 'commit', go: () => setTab('commit') },
               ] },
               { title: 'Tools', items: [
                 { key: 'fairid', label: 'FairID', icon: AtSign, active: false, go: () => setTab('account') },
@@ -1355,7 +1355,7 @@ export default function App() {
                   { id: 'send',    label: 'Send',    icon: Send           },
                   { id: 'receive', label: 'Receive', icon: QrCode         },
                   { id: 'swap',    label: 'Swap',    icon: ArrowLeftRight },
-                  { id: 'commit',  label: 'Commit',  icon: TrendingUp     },
+                  { id: 'commit',  label: 'Commit',  icon: PiggyBank },
                 ] as const).map(({ id, label, icon: Icon }) => (
                   <button key={id} role="tab" aria-selected={tab === id || (id === 'send' && tab === 'bulk')} onClick={() => setTab(id)}
                     className="flex flex-1 items-center justify-center gap-1.5 py-2.5 text-xs font-semibold transition-all rounded-xl"

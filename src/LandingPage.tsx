@@ -6,7 +6,7 @@
 
 import { useState, type ComponentType, type ReactNode } from 'react'
 import {
-  Sun, Moon, ArrowRight, Receipt, Send, HandCoins, AtSign, TrendingUp, ArrowDownUp, KeyRound, Check, Bell, Wallet, Mail, Menu, X as CloseIcon,
+  Sun, Moon, ArrowRight, Receipt, Send, HandCoins, AtSign, PiggyBank, ArrowDownUp, KeyRound, Check, Bell, Wallet, Mail, Menu, X as CloseIcon,
 } from 'lucide-react'
 import { VeltraIcon } from '@/VeltraMark'
 import {
@@ -91,7 +91,7 @@ const PRODUCTS: Product[] = [
     visual: <FairIdVisual />,
   },
   {
-    id: 'commit', label: 'Commit', icon: TrendingUp,
+    id: 'commit', label: 'Commit', icon: PiggyBank,
     title: 'Put idle USDC and EURC to work.',
     intro: 'Commit spare USDC or EURC to Morpho lending vaults on Arc and watch your earnings grow live, block by block.',
     points: [
