@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react'
 import { useAccount, useReadContracts } from 'wagmi'
 import { useQuery } from '@tanstack/react-query'
 import { formatUnits, parseAbi } from 'viem'
-import { ArrowUpRight, PiggyBank } from 'lucide-react'
+import { ArrowUpRight, Landmark } from 'lucide-react'
 import { TokenEURC, TokenUSDC } from '@web3icons/react'
 import { arcMainnetChain, IS_MAINNET } from '@/config'
 import { COMMIT_VAULTS, type VaultAsset } from '@/commitVaults'
@@ -85,7 +85,7 @@ export function CommitPage() {
 
       <section className="relative overflow-hidden rounded-[28px] p-7 sm:p-9" style={{ background: 'linear-gradient(120deg,#1b46d6 0%,#2a3fe0 45%,#1a2a9c 100%)', color: '#fff' }}>
         <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 size-72 rounded-full" style={{ background: 'radial-gradient(circle,rgba(255,255,255,0.22),transparent 65%)' }} />
-        <p className="flex items-center gap-2 text-sm font-semibold opacity-90"><PiggyBank className="size-4" /> Commit your idle USDC and EURC</p>
+        <p className="flex items-center gap-2 text-sm font-semibold opacity-90"><Landmark className="size-4" /> Commit your idle USDC and EURC</p>
         <p className="display mt-2 text-[2.2rem] font-bold leading-tight tracking-tight sm:text-5xl">
           Up to <span style={{ color: '#7dffb0' }}>{bestId ? `${(bestId.apy * 100).toFixed(2)}%` : '…'}</span> APY
         </p>
