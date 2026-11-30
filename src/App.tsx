@@ -36,7 +36,7 @@ import { arcChain, IS_MAINNET } from '@/config'
 import {
   Plus, AlertTriangle, Receipt,
   Users, Wallet, CheckCircle2, Copy,
-  Send, QrCode, Link2, ReceiptText, ChartCandlestick,
+  Send, HandCoins, Link2, ReceiptText, ChartCandlestick,
   Sun, Moon, CircleUserRound, Landmark, ArrowLeftRight,
   List, PenLine, ArrowDownCircle, CircleCheckBig,
   Bell, ChevronLeft, ChevronRight, FileText,
@@ -261,7 +261,7 @@ function BalanceCard({ address, onSend, onReceive }: {
         <button onClick={onReceive}
           className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl py-2.5 text-sm font-bold transition-all hover:scale-[1.02] active:scale-[0.98]"
           style={{ background: 'rgba(255,255,255,0.22)', color: '#fff', backdropFilter: 'blur(8px)' }}>
-          <QrCode className="size-4" /> Receive
+          <HandCoins className="size-4" /> Receive
         </button>
       </div>
     </motion.div>
@@ -464,7 +464,7 @@ function ReceiveView({ unifiedAddress }: { unifiedAddress?: `0x${string}` }) {
 
   if (!address) return (
     <motion.div className="flex flex-col items-center justify-center py-20 gap-4" {...fadeUp}>
-      <QrCode className="size-10" style={{ color: 'var(--subtle)' }} />
+      <HandCoins className="size-10" style={{ color: 'var(--subtle)' }} />
       <p className="text-sm" style={{ color: 'var(--muted)' }}>Connect a wallet to receive USDC.</p>
       <ConnectKitButton />
     </motion.div>
@@ -1275,7 +1275,7 @@ export default function App() {
               { title: 'Money', items: [
                 { key: 'send', label: 'Send', icon: Send, active: tab === 'send', go: () => setTab('send') },
                 { key: 'bulk', label: 'Bulk send', icon: Users, active: tab === 'bulk', go: () => setTab('bulk') },
-                { key: 'receive', label: 'Receive', icon: QrCode, active: tab === 'receive', go: () => setTab('receive') },
+                { key: 'receive', label: 'Receive', icon: HandCoins, active: tab === 'receive', go: () => setTab('receive') },
                 { key: 'swap', label: 'Swap', icon: ArrowLeftRight, active: tab === 'swap', go: () => setTab('swap') },
                 { key: 'commit', label: 'Commit', icon: Landmark, active: tab === 'commit', go: () => setTab('commit') },
               ] },
@@ -1353,7 +1353,7 @@ export default function App() {
                 style={{ background: 'var(--surface-strong)', border: '1px solid var(--border)' }}>
                 {([
                   { id: 'send',    label: 'Send',    icon: Send           },
-                  { id: 'receive', label: 'Receive', icon: QrCode         },
+                  { id: 'receive', label: 'Receive', icon: HandCoins },
                   { id: 'swap',    label: 'Swap',    icon: ArrowLeftRight },
                   { id: 'commit',  label: 'Commit',  icon: Landmark },
                 ] as const).map(({ id, label, icon: Icon }) => (
