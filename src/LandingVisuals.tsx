@@ -3,7 +3,7 @@
  * with labels only: no balances, prices, yields or addresses are invented.
  */
 import { COMMIT_VAULTS } from '@/commitVaults'
-import { ArrowDownUp, AtSign, Copy, HandCoins, KeyRound, Link2, Receipt, Send as SendIcon, Landmark, Users, Wallet } from 'lucide-react'
+import { ArrowDownUp, AtSign, Copy, Fingerprint, HandCoins, KeyRound, Link2, Receipt, Send as SendIcon, Landmark, Users, Wallet } from 'lucide-react'
 import { TokenEURC, TokenUSDC } from '@web3icons/react'
 import type { ComponentType, ReactNode } from 'react'
 import { VeltraIcon } from '@/VeltraMark'
@@ -135,7 +135,7 @@ export function FairIdVisual() {
     <Frame label="A FairID claim screen turning a short @name into a wallet">
       <p className="text-[11px] font-semibold uppercase tracking-widest" style={{ color: 'var(--muted)' }}>Claim your FairID</p>
       <div className="mt-2 flex items-center gap-2 rounded-2xl px-3 py-3" style={inner}>
-        <AtSign className="size-4" style={{ color: 'var(--accent)' }} />
+        <Fingerprint className="size-4" style={{ color: 'var(--accent)' }} />
         <span className="text-sm" style={{ color: 'var(--ink-2)' }}>yourname</span>
       </div>
       <p className="mt-2 text-xs" style={{ color: 'var(--muted)' }}>3 to 20 letters, numbers or underscores. First come, first served.</p>
@@ -255,7 +255,7 @@ export function WalletVisual() {
 export function HeroApp() {
   const side: [string, ComponentType<{ className?: string }>, boolean?][] = [
     ['Bills', Receipt], ['Send', SendIcon], ['Bulk', Users], ['Receive', HandCoins],
-    ['Swap', ArrowDownUp, true], ['Commit', Landmark], ['FairID', AtSign], ['Veltra', VeltraIcon],
+    ['Swap', ArrowDownUp, true], ['Commit', Landmark], ['FairID', Fingerprint], ['Veltra', VeltraIcon],
   ]
   return (
     <div role="img" aria-label="The Fairtab app: a sidebar with Bills, Send, Bulk, Receive, Swap, Commit, FairID and Veltra, showing the Swap screen" className="relative w-full">

@@ -40,7 +40,7 @@ import {
   Sun, Moon, CircleUserRound, Landmark, ArrowLeftRight,
   List, PenLine, ArrowDownCircle, CircleCheckBig,
   Bell, ChevronLeft, ChevronRight, FileText,
-  ChevronRight as ChevronRightIcon, AtSign, LifeBuoy, MessagesSquare,
+  ChevronRight as ChevronRightIcon, Fingerprint, LifeBuoy, MessagesSquare,
 } from 'lucide-react'
 import { VeltraIcon } from '@/VeltraMark'
 import { TokenUSDC } from '@web3icons/react'
@@ -1280,7 +1280,7 @@ export default function App() {
                 { key: 'commit', label: 'Commit', icon: Landmark, active: tab === 'commit', go: () => setTab('commit') },
               ] },
               { title: 'Tools', items: [
-                { key: 'fairid', label: 'FairID', icon: AtSign, active: false, go: () => setTab('account') },
+                { key: 'fairid', label: 'FairID', icon: Fingerprint, active: false, go: () => setTab('account') },
                 { key: 'veltra', label: 'Veltra', icon: VeltraIcon, active: false, go: () => window.dispatchEvent(new Event('veltra:open')) },
               ] },
               { title: 'Account', items: [

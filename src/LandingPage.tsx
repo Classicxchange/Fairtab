@@ -6,7 +6,7 @@
 
 import { useState, type ComponentType, type ReactNode } from 'react'
 import {
-  Sun, Moon, ArrowRight, Receipt, Send, HandCoins, AtSign, Landmark, ArrowDownUp, KeyRound, Check, Bell, Wallet, Mail, Menu, X as CloseIcon,
+  Sun, Moon, ArrowRight, Receipt, Send, HandCoins, Fingerprint, Landmark, ArrowDownUp, KeyRound, Check, Bell, Wallet, Mail, Menu, X as CloseIcon,
 } from 'lucide-react'
 import { VeltraIcon } from '@/VeltraMark'
 import {
@@ -79,7 +79,7 @@ const PRODUCTS: Product[] = [
     visual: <ReceiveVisual />,
   },
   {
-    id: 'fairid', label: 'FairID', icon: AtSign,
+    id: 'fairid', label: 'FairID', icon: Fingerprint,
     title: 'A short name instead of a long address.',
     intro: 'Claim a name like @tunde and let people pay you without copying a long wallet address.',
     points: [

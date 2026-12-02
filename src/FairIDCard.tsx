@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react'
 import { useReadContract, useWaitForTransactionReceipt, useWriteContract } from 'wagmi'
 import { erc20Abi, formatUnits, isAddress } from 'viem'
-import { AtSign, CheckCircle2, Copy, Loader2, XCircle } from 'lucide-react'
+import { Fingerprint, CheckCircle2, Copy, Loader2, XCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { FAIRID_ABI, FAIRID_ADDRESS, FAIRID_NAME_PATTERN, cleanFairId } from '@/fairid'
 import { arcChain } from '@/config'
@@ -98,7 +98,7 @@ export function FairIDCard({ address }: { address: string }) {
     <div className="p-4 flex flex-col gap-3.5" style={card}>
       <div className="flex items-center gap-2">
         <span className="flex size-8 items-center justify-center rounded-xl" style={{ background: 'var(--accent-light)' }}>
-          <AtSign className="size-4" style={{ color: 'var(--accent)' }} />
+          <Fingerprint className="size-4" style={{ color: 'var(--accent)' }} />
         </span>
         <div>
           <p className="text-sm font-bold" style={{ color: 'var(--ink)' }}>FairID</p>
