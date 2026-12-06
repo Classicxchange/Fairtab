@@ -9,7 +9,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Copy, CheckCircle2, LogOut, Settings, ChevronDown,
-  Wallet, ExternalLink, HelpCircle, MessagesSquare, Coins,
+  Wallet, ExternalLink, BookText, MessagesSquare, Coins,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useDisconnectAll } from '@/useDisconnectAll'
@@ -176,7 +176,7 @@ export function WalletDropdown({ address, onGoToAccount, onHelp, onSupport, onAd
                   onMouseEnter={e => (e.currentTarget.style.background = 'var(--surface-muted)')}
                   onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
                 >
-                  <HelpCircle className="size-4 shrink-0" style={{ color: 'var(--subtle)' }} />
+                  <BookText className="size-4 shrink-0" style={{ color: 'var(--subtle)' }} />
                   Help
                 </button>
               )}

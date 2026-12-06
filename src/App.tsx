@@ -40,7 +40,7 @@ import {
   Sun, Moon, CircleUserRound, Landmark, ArrowLeftRight,
   List, PenLine, ArrowDownCircle, CircleCheckBig,
   Bell, ChevronLeft, ChevronRight, FileText,
-  ChevronRight as ChevronRightIcon, Fingerprint, LifeBuoy, MessagesSquare,
+  ChevronRight as ChevronRightIcon, Fingerprint, BookText, MessagesSquare,
 } from 'lucide-react'
 import { VeltraIcon } from '@/VeltraMark'
 import { TokenUSDC } from '@web3icons/react'
@@ -1285,7 +1285,7 @@ export default function App() {
               ] },
               { title: 'Account', items: [
                 { key: 'account', label: 'Account', icon: CircleUserRound, active: tab === 'account', go: () => setTab('account') },
-                { key: 'help', label: 'Help', icon: LifeBuoy, active: false, go: () => { void navigate('/help') } },
+                { key: 'help', label: 'Help', icon: BookText, active: false, go: () => { void navigate('/help') } },
                 { key: 'docs', label: 'Docs', icon: FileText, active: false, go: () => { window.location.assign('/docs') } },
                 { key: 'support', label: 'Support', icon: MessagesSquare, active: false, go: () => { void navigate('/support') } },
               ] },
