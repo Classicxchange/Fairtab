@@ -299,6 +299,7 @@ function fairtabFacts(): string {
   "Cancel: participants vote to cancel. The number of votes needed is set when the bill is created and must be more than half. When it passes, everyone gets back what they paid.",
   "Deadline: if a bill is not fully paid by its deadline, people who paid can claim their money back. A bill with no deadline gets a 90 day limit.",
   "Recurring bills repeat every set number of days, for example monthly rent. When one round is fully paid the next one is created.",
+  "Removing bills from your list: bills live onchain and cannot be deleted. On a cancelled bill, or one past its deadline, a bin icon on the row removes it from your own list. It only shows once you have nothing left to claim on that bill (no refund waiting). Removed bills move to a Hidden filter, where Restore brings them back, and a message with Undo appears right after removing. This is saved in the browser on that device only, and removed bills no longer trigger reminders.",
   "Reminders (the bell): invitations waiting, bills due within 3 days, overdue bills, new payments on bills you created, and who still owes you. Copy reminder message gives a note to send on WhatsApp or X.",
   "",
   "WALLETS AND SIGN-IN:",

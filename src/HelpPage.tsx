@@ -23,6 +23,10 @@ const FAQ: { q: string; a: string }[] = [
     a: 'Fairtab splits shared bills (rent, utilities, subscriptions, dinners) between people and settles them in USDC on the Arc network. A smart contract holds the money until the bill is fully paid, so nobody has to chase anyone.',
   },
   {
+    q: 'Can I delete an expired or cancelled bill from my list?',
+    a: 'You can remove it from your own list. On a cancelled bill, or one past its deadline, tap the bin icon on the right of the row. A bill is not deleted from the blockchain, so it stays there for everyone else, and the bin only shows once you have nothing left to claim on it. Removed bills move to a Hidden tab, where you can tap Restore to bring one back. The choice is saved in this browser only.',
+  },
+  {
     q: 'Does Fairtab hold my money?',
     a: 'No. Payments go to a smart contract on Arc, not to Fairtab. Fairtab cannot access, freeze or recover your funds, and it does not charge anything for splitting a bill: you only pay the small network fee. Two optional extras have their own prices, shown before you confirm: claiming a FairID name costs a one-time 1 USDC, and Commit may carry a small one-time fee.',
   },

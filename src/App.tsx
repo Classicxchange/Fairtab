@@ -40,7 +40,7 @@ import {
   Sun, Moon, CircleUserRound, Landmark, ArrowLeftRight,
   List, PenLine, ArrowDownCircle, CircleCheckBig,
   Bell, ChevronLeft, ChevronRight, FileText,
-  ChevronRight as ChevronRightIcon, Fingerprint, BookText, MessagesSquare,
+  ChevronRight as ChevronRightIcon, Fingerprint, BookText, MessagesSquare, Trash2, EyeOff,
 } from 'lucide-react'
 import { VeltraIcon } from '@/VeltraMark'
 import { TokenUSDC } from '@web3icons/react'
@@ -160,6 +160,9 @@ function useNow(intervalMs = 60_000) {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 const fmt = (raw: bigint) => formatUsdc(raw)
+// A bill's key in the "removed from my list" memory (the bill itself stays onchain).
+function billKey(id: bigint): string { return `${CONTRACT_ADDRESS.toLowerCase()}:${id.toString()}` }
+
 const STATUS_LABEL: Record<BillStatus, string> = { 0: 'Active', 1: 'Settled', 2: 'Cancelled' }
 
 function statusStyle(s: BillStatus): React.CSSProperties {
@@ -269,11 +272,13 @@ function BalanceCard({ address, onSend, onReceive }: {
 }
 
 // ─── Compact Bill Row (rendered inside a shared container) ───────────────────
-function BillRow({ bill, myParticipantStatus, onClick, isLast }: {
+function BillRow({ bill, myParticipantStatus, onClick, isLast, onRemove, onRestore }: {
   bill: BillSummary
   myParticipantStatus?: ParticipantStatus
   onClick: () => void
   isLast: boolean
+  onRemove?: () => void
+  onRestore?: () => void
 }) {
   const { address } = useAccount()
   const now = useNow()
@@ -290,15 +295,18 @@ function BillRow({ bill, myParticipantStatus, onClick, isLast }: {
     : 'var(--accent)'
 
   return (
-    <button
-      onClick={onClick}
-      className="w-full text-left flex items-center gap-3.5 px-4 py-3.5 transition-colors"
+    <div
+      className="flex items-stretch transition-colors"
       style={{
         borderBottom: isLast ? 'none' : '1px solid var(--border)',
         background: 'transparent',
       }}
       onMouseEnter={e => (e.currentTarget.style.background = 'var(--surface-hover)')}
       onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+    >
+    <button
+      onClick={onClick}
+      className={`min-w-0 flex-1 text-left flex items-center gap-3.5 pl-4 py-3.5 ${onRemove || onRestore ? 'pr-2' : 'pr-4'}`}
     >
       {/* Circular progress ring */}
       <div className="relative flex size-11 items-center justify-center shrink-0">
@@ -346,13 +354,32 @@ function BillRow({ bill, myParticipantStatus, onClick, isLast }: {
 
       <ChevronRightIcon className="size-4 shrink-0" style={{ color: 'var(--subtle)' }} />
     </button>
+    {onRemove && (
+      <button type="button" onClick={onRemove} aria-label="Remove from my list" title="Remove from my list"
+        className="flex shrink-0 items-center justify-center px-4 transition-colors"
+        style={{ color: 'var(--subtle)' }}
+        onMouseEnter={e => (e.currentTarget.style.color = 'var(--danger)')}
+        onMouseLeave={e => (e.currentTarget.style.color = 'var(--subtle)')}>
+        <Trash2 className="size-4" />
+      </button>
+    )}
+    {onRestore && (
+      <button type="button" onClick={onRestore} aria-label="Restore to my list"
+        className="flex shrink-0 items-center justify-center px-4 text-xs font-semibold"
+        style={{ color: 'var(--accent)' }}>
+        Restore
+      </button>
+    )}
+    </div>
   )
 }
 
 // ─── Bill loader ──────────────────────────────────────────────────────────────
-function BillLoader({ id, filter, address: walletAddr, onVisible, onInvite, onOpen, isLast, autoOpen }: {
+function BillLoader({ id, filter, address: walletAddr, onVisible, onInvite, onOpen, isLast, autoOpen, onRemove, onRestore }: {
   id: bigint
-  filter: 'all' | 'created' | 'owe' | 'done' | 'invites'
+  filter: 'all' | 'created' | 'owe' | 'done' | 'invites' | 'hidden'
+  onRemove?: (id: bigint) => void
+  onRestore?: (id: bigint) => void
   address?: `0x${string}`
   onVisible?: (id: bigint) => void
   onInvite?: (id: bigint) => void
@@ -382,6 +409,18 @@ function BillLoader({ id, filter, address: walletAddr, onVisible, onInvite, onOp
   const [labelHex, payoutRedirectVoteCount] = (metaData ?? ['0x' + '0'.repeat(64), 0]) as [`0x${string}`, number]
   const label = bytes32ToLabel(labelHex)
   const bill: BillSummary = { id, creator: creator as `0x${string}`, payee: payee as `0x${string}`, totalAmount, amountPaid, status: status, deadline, recurring, recurInterval, cancelThreshold, cancelVotes, shares, label, payoutRedirectVoteCount }
+  // What is still owed to me on a finished bill decides whether it is safe to remove from my list.
+  const looksFinished = billReady && (status === 2 || (status === 0 && deadline > 0n && BigInt(Math.floor(Date.now() / 1000)) > deadline))
+  const { data: myRefundableRaw } = useReadContract({
+    address: CONTRACT_ADDRESS, abi: CONTRACT_ABI, functionName: 'refundable',
+    args: walletAddr ? [id, walletAddr] : undefined,
+    query: { enabled: !!walletAddr && !!onRemove && looksFinished && status === 2, retry: false }, chainId: CHAIN_ID,
+  })
+  const { data: myExpiredClaimedRaw } = useReadContract({
+    address: CONTRACT_ADDRESS, abi: CONTRACT_ABI, functionName: 'expiredRefundClaimed',
+    args: walletAddr ? [id, walletAddr] : undefined,
+    query: { enabled: !!walletAddr && !!onRemove && looksFinished && status === 0, retry: false }, chainId: CHAIN_ID,
+  })
 
   // Auto-open on deep-link: must be before any early return (Rules of Hooks)
   useEffect(() => {
@@ -431,7 +470,18 @@ function BillLoader({ id, filter, address: walletAddr, onVisible, onInvite, onOp
     }
   }
 
-  return <BillRow bill={bill} myParticipantStatus={myStatus} onClick={() => onOpen(bill, myStatus)} isLast={isLast} />
+  // Only offer "remove" for a cancelled or expired bill when nothing is left for this wallet to claim.
+  const myContributed = walletAddr ? (shares.find(sh => sh.participant.toLowerCase() === walletAddr.toLowerCase())?.contributed ?? 0n) : 0n
+  const nothingToClaim = status === 2
+    ? myRefundableRaw !== undefined && (myRefundableRaw as bigint) === 0n
+    : myContributed === 0n || myExpiredClaimedRaw === true
+  const canRemove = !!onRemove && !!walletAddr && filter !== 'hidden' && looksFinished && nothingToClaim
+
+  return (
+    <BillRow bill={bill} myParticipantStatus={myStatus} onClick={() => onOpen(bill, myStatus)} isLast={isLast}
+      onRemove={canRemove ? () => onRemove?.(id) : undefined}
+      onRestore={filter === 'hidden' && onRestore ? () => onRestore(id) : undefined} />
+  )
 }
 
 // ─── Receive View ─────────────────────────────────────────────────────────────
@@ -811,7 +861,38 @@ export default function App() {
   })
   // Under 1 USDC is not enough to do much (amounts plus the network fee are paid in USDC)
   const lowBalance = usdcBalance !== undefined && (usdcBalance) < 1_000_000n
-  const [filter, setFilter] = useState<'all' | 'created' | 'owe' | 'done' | 'invites'>('all')
+  const [filter, setFilter] = useState<'all' | 'created' | 'owe' | 'done' | 'invites' | 'hidden'>('all')
+
+  // Bills I removed from my list. Kept in this browser only; the bills stay onchain.
+  const hiddenStorageKey = address ? `fairtab_hidden_bills_v1:${address.toLowerCase()}` : null
+  const [hiddenIds, setHiddenIds] = useState<string[]>([])
+  const readHidden = useCallback((): string[] => {
+    if (!hiddenStorageKey) return []
+    try {
+      const v = JSON.parse(localStorage.getItem(hiddenStorageKey) ?? '[]') as unknown
+      return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
+    } catch { return [] }
+  }, [hiddenStorageKey])
+  useEffect(() => { setHiddenIds(readHidden()) }, [readHidden])
+  const hiddenSet = useMemo(() => new Set(hiddenIds), [hiddenIds])
+  const writeHidden = useCallback((next: string[]) => {
+    setHiddenIds(next)
+    if (hiddenStorageKey) { try { localStorage.setItem(hiddenStorageKey, JSON.stringify(next)) } catch { /* ignore */ } }
+  }, [hiddenStorageKey])
+  const restoreBill = useCallback((id: bigint) => {
+    const k = billKey(id)
+    writeHidden(readHidden().filter(x => x !== k))
+  }, [readHidden, writeHidden])
+  const hideBill = useCallback((id: bigint) => {
+    const k = billKey(id)
+    writeHidden([...readHidden().filter(x => x !== k), k])
+    toast('Removed from your list', {
+      description: 'The bill stays onchain. Find it under Hidden.',
+      action: { label: 'Undo', onClick: () => restoreBill(id) },
+    })
+  }, [readHidden, writeHidden, restoreBill])
+  // Leave the Hidden view once nothing is hidden any more.
+  useEffect(() => { if (filter === 'hidden' && hiddenIds.length === 0) setFilter('all') }, [filter, hiddenIds.length])
   const [owedBillCount, setOwedBillCount] = useState(0)
   const [inviteBillCount, setInviteBillCount] = useState(0)
   // Selected bill for detail page
@@ -988,7 +1069,7 @@ export default function App() {
   const myIds = (() => {
     if (!address) return []
     const me = address.toLowerCase()
-    return allIds.filter((_, i) => {
+    return allIds.filter((billId, i) => {
       const r = membershipQueries[i]?.data as Array<{ result?: unknown }> | undefined
       const bill = r?.[0]?.result as [`0x${string}`, `0x${string}`, bigint, bigint, number] | undefined
       const shares = r?.[1]?.result as Array<{ participant: string }> | undefined
@@ -997,6 +1078,9 @@ export default function App() {
       const isPayee = bill[1].toLowerCase() === me
       const isParticipant = shares.some(sh => sh.participant.toLowerCase() === me)
       if (!isCreator && !isPayee && !isParticipant) return false
+      const hiddenHere = hiddenSet.has(billKey(billId))
+      if (filter === 'hidden') return hiddenHere
+      if (hiddenHere) return false
       const myStatus = r?.[2]?.result as number | undefined
       const isPending = myStatus === 0 && isParticipant && !isCreator
       const isDone = bill[4] === 1 || bill[4] === 2
@@ -1014,6 +1098,7 @@ export default function App() {
     try { return JSON.parse(localStorage.getItem(PAID_KEY) ?? '{}') as Record<string, string> } catch { return {} }
   })
   const snapshots: BillSnapshot[] = address ? allIds.flatMap((id, i) => {
+    if (hiddenSet.has(billKey(id))) return []
     const r = membershipQueries[i]?.data as Array<{ result?: unknown }> | undefined
     const bill = r?.[0]?.result as [`0x${string}`, `0x${string}`, bigint, bigint, number, bigint] | undefined
     const shares = r?.[1]?.result as Array<{ participant: string; amount: bigint; contributed: bigint }> | undefined
@@ -1461,7 +1546,8 @@ export default function App() {
                           { id: 'owe',     label: 'I Owe',   icon: ArrowDownCircle, count: owedBillCount   },
                           { id: 'done',    label: 'Done',    icon: CircleCheckBig,  count: 0               },
                           { id: 'invites', label: 'Invites', icon: Bell,            count: inviteBillCount },
-                        ] as Array<{ id: 'all'|'created'|'owe'|'done'|'invites', label: string, icon: React.ElementType, count: number }>).map(({ id: f, label: fl, icon: FilterIcon, count: tabCount }) => {
+                          ...(hiddenIds.length > 0 ? [{ id: 'hidden' as const, label: 'Hidden', icon: EyeOff, count: hiddenIds.length }] : []),
+                        ] as Array<{ id: 'all'|'created'|'owe'|'done'|'invites'|'hidden', label: string, icon: React.ElementType, count: number }>).map(({ id: f, label: fl, icon: FilterIcon, count: tabCount }) => {
                           const active = filter === f
                           const showBadge = tabCount > 0
                           return (
@@ -1562,7 +1648,7 @@ export default function App() {
                         )}
                         {!membershipLoading && ids.length === 0 && (
                           <p className="px-4 py-8 text-center text-sm" style={{ color: 'var(--muted)' }}>
-                            {filter === 'invites' ? 'No pending invites.' : 'No bills here yet.'}
+                            {filter === 'invites' ? 'No pending invites.' : filter === 'hidden' ? 'Nothing hidden.' : 'No bills here yet.'}
                           </p>
                         )}
                         {ids.map((id, i) => (
@@ -1572,6 +1658,7 @@ export default function App() {
                             <BillLoader
                               id={id} filter={filter} address={address}
                               onVisible={handleBillVisible} onInvite={handleInviteBill}
+                              onRemove={hideBill} onRestore={restoreBill}
                               onOpen={openBill}
                               isLast={i === ids.length - 1}
                               autoOpen={!deepLinkHandled && deepLinkBillId === id}
