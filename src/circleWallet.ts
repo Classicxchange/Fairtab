@@ -86,11 +86,13 @@ async function sendCircleTransaction(tx: TxParams): Promise<`0x${string}`> {
     }),
   })
   const body = await res.json() as {
-    challengeId?: string; walletId?: string; knownTxIds?: string[]; error?: string
+    challengeId?: string; walletId?: string; knownTxIds?: string[]; error?: string; code?: string
   }
   if (!res.ok || body.error || !body.challengeId || !body.walletId) {
-    const msg = body.error ?? 'Could not start the transaction.'
-    throw /userToken|expired|401/i.test(msg) ? sessionExpired() : new Error(msg)
+    // Only the server's explicit "your sign-in token is no longer valid" signs the person out.
+    // Any other error, even one that mentions "expired" (an expired bill, say), is shown as it is.
+    if (res.status === 401 && body.code === 'session_expired') throw sessionExpired()
+    throw new Error(body.error ?? 'Could not start the transaction.')
   }
 
   // 2. Run the challenge: Circle's window asks the user for their PIN
@@ -104,7 +106,10 @@ async function sendCircleTransaction(tx: TxParams): Promise<`0x${string}`> {
       }
       const status = (result as { status?: string } | undefined)?.status
       if (status === 'FAILED' || status === 'EXPIRED') {
-        reject(status === 'EXPIRED' ? sessionExpired() : new Error('Circle could not confirm your PIN. Please try again.'))
+        // An expired confirmation only means the PIN window stayed open too long. The sign-in is still good.
+        reject(new Error(status === 'EXPIRED'
+          ? 'That confirmation timed out. Please start the payment again and enter your PIN right away.'
+          : 'Circle could not confirm your PIN. Please try again.'))
         return
       }
       resolve()

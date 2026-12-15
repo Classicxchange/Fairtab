@@ -66,6 +66,11 @@ export function userTokenFrom(req: VercelRequest, bodyValue?: unknown): string |
 /** A short, safe error reply. Long strings and anything that looks like a key or token are cut out. */
 export function fail(res: VercelResponse, e: unknown) {
   const raw = e instanceof Error ? e.message : ''
+  // Only Circle saying the person's sign-in token is bad counts as an expired sign-in.
+  // The app logs the person out on this code and on nothing else.
+  if (/user\s*token/i.test(raw) && /(invalid|expired|expire)/i.test(raw)) {
+    return res.status(401).json({ error: 'Your sign-in expired. Please sign in again.', code: 'session_expired' })
+  }
   const clean = raw.replace(/[A-Za-z0-9_\-.]{40,}/g, '[hidden]').slice(0, 200)
   return res.status(500).json({ error: clean || 'Something went wrong. Please try again.' })
 }
