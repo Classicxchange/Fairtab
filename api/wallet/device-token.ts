@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { getCircle, rateLimited, noStore, str, fail } from '../_lib/guard'
+import { getCircle, rateLimited, noStore, str, fail } from '../_lib/guard.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   noStore(res)

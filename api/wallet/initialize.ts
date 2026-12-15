@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { Blockchain } from '@circle-fin/user-controlled-wallets'
-import { getCircle, rateLimited, noStore, userTokenFrom, fail } from '../_lib/guard'
+import { getCircle, rateLimited, noStore, userTokenFrom, fail } from '../_lib/guard.js'
 
 // Same network switch as the frontend: VITE_NETWORK=mainnet selects Arc Mainnet.
 const ARC_CHAIN = process.env.VITE_NETWORK === 'mainnet' ? Blockchain.Arc : Blockchain.ArcTestnet

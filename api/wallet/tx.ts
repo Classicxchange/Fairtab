@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { getCircle, rateLimited, noStore, isUuid, userTokenFrom, fail } from '../_lib/guard'
+import { getCircle, rateLimited, noStore, isUuid, userTokenFrom, fail } from '../_lib/guard.js'
 
 /** Returns the wallet's most recent transactions so the browser can find the new tx hash. */
 export default async function handler(req: VercelRequest, res: VercelResponse) {

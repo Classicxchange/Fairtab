@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { getCircle, rateLimited, noStore, str, fail } from '../_lib/guard'
+import { getCircle, rateLimited, noStore, str, fail } from '../_lib/guard.js'
 
 /**
  * Email sign-in is paused until the email server is set up in the Circle Console.
