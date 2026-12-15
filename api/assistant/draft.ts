@@ -427,6 +427,9 @@ function chatSystemPrompt(today: string): string {
   ].join('\n')
 }
 
+// Status code of the AI provider's last refusal (0 = none). Shown to the visitor as a number only.
+let lastLlmStatus = 0
+
 async function callLlm(
   apiKey: string,
   messages: { role: string; content: string }[],
@@ -447,6 +450,7 @@ async function callLlm(
   const openAiFirst = base.includes('api.openai.com')
   let r = await send(openAiFirst)
   if (r.status === 400) r = await send(!openAiFirst)
+  lastLlmStatus = r.ok ? 0 : r.status
   if (!r.ok) return null
   const data = await r.json() as { choices?: { message?: { content?: string } }[] }
   return data.choices?.[0]?.message?.content ?? null
@@ -543,7 +547,7 @@ async function handleChat(req: VercelRequest, res: VercelResponse, apiKey: strin
   try {
     await refreshFeeVaults()
     const content = await callLlm(apiKey, [{ role: 'system', content: chatSystemPrompt(today) }, ...history], controller.signal)
-    if (!content) return res.status(502).json({ error: 'Veltra is unavailable right now. Please try again.' })
+    if (!content) return res.status(502).json({ error: 'Veltra is unavailable right now. Please try again.', ...(lastLlmStatus ? { providerStatus: lastLlmStatus } : {}) })
     let parsed: { reply?: unknown; action?: unknown }
     try { parsed = JSON.parse(content) as { reply?: unknown; action?: unknown } } catch {
       return res.status(502).json({ error: "I couldn't understand that. Try rewording it." })
@@ -638,7 +642,7 @@ async function handleSupport(req: VercelRequest, res: VercelResponse, apiKey: st
   try {
     await refreshFeeVaults()
     const content = await callLlm(apiKey, [{ role: 'system', content: supportSystemPrompt(today) }, ...history], controller.signal)
-    if (!content) return res.status(502).json({ error: 'Veltra Support is unavailable right now.' })
+    if (!content) return res.status(502).json({ error: 'Veltra Support is unavailable right now.', ...(lastLlmStatus ? { providerStatus: lastLlmStatus } : {}) })
     let parsed: { reply?: unknown; escalate?: unknown }
     try { parsed = JSON.parse(content) as { reply?: unknown; escalate?: unknown } } catch {
       return res.status(502).json({ error: "I couldn't understand that. Try rewording it." })
