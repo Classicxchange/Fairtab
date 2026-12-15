@@ -1,24 +1,20 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { initiateUserControlledWalletsClient } from '@circle-fin/user-controlled-wallets'
-
-const circleClient = initiateUserControlledWalletsClient({
-  apiKey: process.env.CIRCLE_API_KEY!,
-})
+import { getCircle, rateLimited, noStore, isUuid, userTokenFrom, fail } from '../_lib/guard'
 
 /** Returns the wallet's most recent transactions so the browser can find the new tx hash. */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  noStore(res)
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' })
+  if (rateLimited(req, res, 'tx', 150)) return
 
+  const userToken = userTokenFrom(req)
+  const walletId = req.query.walletId
+  if (!userToken || !isUuid(walletId)) return res.status(400).json({ error: 'userToken and walletId required' })
+
+  const circle = getCircle(res)
+  if (!circle) return
   try {
-    const userToken = req.query.userToken as string
-    const walletId = req.query.walletId as string
-    if (!userToken || !walletId) return res.status(400).json({ error: 'userToken and walletId required' })
-
-    const result = await circleClient.listTransactions({
-      userToken,
-      walletIds: [walletId],
-      pageSize: 20,
-    })
+    const result = await circle.listTransactions({ userToken, walletIds: [walletId], pageSize: 20 })
     const transactions = (result.data?.transactions ?? []).map(t => ({
       id: t.id,
       txHash: t.txHash ?? null,
@@ -27,6 +23,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }))
     return res.status(200).json({ transactions })
   } catch (e) {
-    return res.status(500).json({ error: (e as Error).message })
+    return fail(res, e)
   }
 }

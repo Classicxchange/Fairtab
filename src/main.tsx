@@ -10,8 +10,6 @@
  *  https://studio.arc.io
  */
 
-import './tracing'
-import './console-capture'
 
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -35,6 +33,14 @@ window.addEventListener('vite:preloadError', (event) => {
     window.location.reload()
   }
 })
+
+// The preview tooling (network and console capture) only runs when the app is shown inside
+// the Arc Studio preview frame. On the real site it stays off, so request addresses and
+// messages are never recorded or passed around the page.
+if (window.parent !== window) {
+  void import('./tracing')
+  void import('./console-capture')
+}
 
 const queryClient = new QueryClient()
 

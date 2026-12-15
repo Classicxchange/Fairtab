@@ -131,7 +131,8 @@ footer{border-top:1px solid var(--line);padding:26px 20px;text-align:center;colo
 <li><strong>Contract design:</strong> the bills contract, FairID and the routers are not upgradeable. FairID and the routers have no owner and cannot change their fees or lists.</li>
 <li><strong>Testing:</strong> the contracts are covered by 233 automated tests, including fuzz and invariant tests, plus static analysis and structured reviews. <strong>They have not had an independent third-party audit.</strong> Treat them accordingly and only use amounts you can afford to lose.</li>
 <li><strong>Known limits of the bills contract:</strong> if a participant rejects or an invite expires after others have paid, a bill can stay open until its deadline or a cancel vote. Details are in the public repository.</li>
-<li><strong>Website:</strong> secrets are never committed. The site sends security headers that block framing and content sniffing.</li>
+<li><strong>Website:</strong> secrets are never committed and never shipped to the browser. The site sends security headers that block framing and content sniffing, and upgrades every request to HTTPS.</li>
+<li><strong>Server:</strong> every wallet route checks its input, is rate limited per visitor, and is never cached. Sign-in tokens travel in request headers, not in web addresses. The email sign-in route is closed while that feature is paused.</li>
 <li><strong>Report a problem:</strong> email <a href="mailto:contact@fairtab.online">contact@fairtab.online</a> with the steps to reproduce. Please do not post vulnerabilities publicly before we can fix them.</li></ul></section>
 
 <section id="links"><h2>Deep links</h2>

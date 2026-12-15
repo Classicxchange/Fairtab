@@ -1,15 +1,10 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import {
-  initiateUserControlledWalletsClient,
-  Blockchain,
-} from '@circle-fin/user-controlled-wallets'
+import { Blockchain } from '@circle-fin/user-controlled-wallets'
+import { getCircle, rateLimited, noStore, isAddress, userTokenFrom, fail } from '../_lib/guard'
 
 // Same network switch as the frontend: VITE_NETWORK=mainnet selects Arc Mainnet.
 const ARC_CHAIN = process.env.VITE_NETWORK === 'mainnet' ? Blockchain.Arc : Blockchain.ArcTestnet
 
-const circleClient = initiateUserControlledWalletsClient({
-  apiKey: process.env.CIRCLE_API_KEY!,
-})
 
 /**
  * Creates a Circle challenge for a raw contract call from the user's wallet.
@@ -18,23 +13,32 @@ const circleClient = initiateUserControlledWalletsClient({
  * tell which one is new once the PIN is confirmed.
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  noStore(res)
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
+  if (rateLimited(req, res, 'execute', 60)) return
+
+  const { userToken: bodyToken, walletAddress, to, data, amount } = (req.body ?? {}) as {
+    userToken?: unknown
+    walletAddress?: unknown
+    to?: unknown
+    data?: unknown
+    amount?: unknown
+  }
+  const userToken = userTokenFrom(req, bodyToken)
+  if (!userToken || !isAddress(walletAddress) || !isAddress(to)) {
+    return res.status(400).json({ error: 'userToken, walletAddress and to are required' })
+  }
+  // Call data must be hex and a sane size (a very large payload is never a normal Fairtab call).
+  if (typeof data !== 'string' || data.length > 20_000 || !/^0x([0-9a-fA-F]{2})+$/.test(data)) {
+    return res.status(400).json({ error: 'Only contract calls with call data are supported' })
+  }
+  if (amount !== undefined && amount !== null && (typeof amount !== 'string' || !/^\d{1,30}(\.\d{1,18})?$/.test(amount))) {
+    return res.status(400).json({ error: 'Invalid amount' })
+  }
+  const circleClient = getCircle(res)
+  if (!circleClient) return
 
   try {
-    const { userToken, walletAddress, to, data, amount } = req.body as {
-      userToken?: string
-      walletAddress?: string
-      to?: string
-      data?: string
-      amount?: string
-    }
-    if (!userToken || !walletAddress || !to) {
-      return res.status(400).json({ error: 'userToken, walletAddress and to are required' })
-    }
-    if (!data || !/^0x([0-9a-fA-F]{2})+$/.test(data)) {
-      return res.status(400).json({ error: 'Only contract calls with call data are supported' })
-    }
-
     const wallets = await circleClient.listWallets({ userToken, blockchain: ARC_CHAIN })
     const wallet = wallets.data?.wallets?.find(
       w => w.address.toLowerCase() === walletAddress.toLowerCase(),
@@ -53,7 +57,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       walletId: wallet.id,
       contractAddress: to,
       callData: data as `0x${string}`,
-      ...(amount && amount !== '0' ? { amount } : {}),
+      ...(typeof amount === 'string' && amount !== '0' ? { amount } : {}),
       fee: { type: 'level', config: { feeLevel: 'MEDIUM' } },
     })
     return res.status(200).json({
@@ -62,6 +66,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       knownTxIds,
     })
   } catch (e) {
-    return res.status(500).json({ error: (e as Error).message })
+    return fail(res, e)
   }
 }

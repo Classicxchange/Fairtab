@@ -1,21 +1,21 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { initiateUserControlledWalletsClient } from '@circle-fin/user-controlled-wallets'
-
-const circleClient = initiateUserControlledWalletsClient({
-  apiKey: process.env.CIRCLE_API_KEY!,
-})
+import { getCircle, rateLimited, noStore, str, fail } from '../_lib/guard'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  noStore(res)
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
+  if (rateLimited(req, res, 'device-token', 20)) return
 
+  const deviceId = str((req.body as { deviceId?: unknown } | undefined)?.deviceId, 128)
+  if (!deviceId) return res.status(400).json({ error: 'deviceId required' })
+
+  const circle = getCircle(res)
+  if (!circle) return
   try {
-    const { deviceId } = req.body as { deviceId: string }
-    if (!deviceId) return res.status(400).json({ error: 'deviceId required' })
-
     // createDeviceTokenForSocialLogin returns the device token used by Google OAuth flow
-    const result = await circleClient.createDeviceTokenForSocialLogin({ deviceId })
+    const result = await circle.createDeviceTokenForSocialLogin({ deviceId })
     return res.status(200).json(result.data)
   } catch (e) {
-    return res.status(500).json({ error: (e as Error).message })
+    return fail(res, e)
   }
 }

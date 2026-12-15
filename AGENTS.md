@@ -73,3 +73,10 @@ Revisit only if a new contract version is ever planned.
 
 CommitRouter (0.23% commit fee, contracts/CommitRouter.sol) is written, reviewed and tested but NOT deployed yet. Deploy it from /auth/admin (Commit tab), then set VITE_COMMIT_ROUTER_ADDRESS in Vercel. Until then the Commit tab deposits straight to the vault with no fee.
 On-chain check (Nov 5): the mainnet FairID bytecode matches the reviewed artifact exactly.
+
+
+## Security notes (Dec 2026)
+- Wallet API routes share `api/_lib/guard.ts` (rate limit, input checks, no-store, safe errors). Sign-in token goes in the `x-user-token` header.
+- `/api/wallet/request-otp` is closed (410) unless the server env `EMAIL_SIGN_IN_ENABLED=true` is set. Turn email sign-in back on in both places: that env var and `EMAIL_SIGN_IN_ENABLED` in `src/AccountView.tsx`.
+- `src/tracing.ts` and `src/console-capture.ts` load only inside the Arc Studio preview frame (see `src/main.tsx`).
+- Known and accepted until after the demo: dependency advisories in build tools and wallet/Firebase sub-packages (`bun audit`).

@@ -303,7 +303,7 @@ export function AccountView({ session, onSignedIn, onSignOut, adminMode, onBefor
       let walletAddress = ''
       for (let attempt = 0; attempt < 6 && !walletAddress; attempt++) {
         if (attempt > 0) await new Promise<void>(r => setTimeout(r, 2000))
-        const listRes = await fetch(`/api/wallet/list?userToken=${encodeURIComponent(userToken)}`)
+        const listRes = await fetch('/api/wallet/list', { headers: { 'x-user-token': userToken } })
         const listData = await listRes.json() as { wallets?: { address: string }[]; error?: string }
         if (listData.error) throw new Error(listData.error)
         walletAddress = listData.wallets?.[0]?.address ?? ''

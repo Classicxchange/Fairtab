@@ -116,7 +116,8 @@ async function sendCircleTransaction(tx: TxParams): Promise<`0x${string}`> {
   for (let i = 0; i < 45; i++) {
     await sleep(2000)
     const r = await fetch(
-      `/api/wallet/tx?userToken=${encodeURIComponent(auth.userToken)}&walletId=${encodeURIComponent(body.walletId)}`,
+      `/api/wallet/tx?walletId=${encodeURIComponent(body.walletId)}`,
+      { headers: { 'x-user-token': auth.userToken } },
     )
     const t = await r.json() as {
       transactions?: { id: string; txHash: string | null; state: string; errorReason?: string | null }[]

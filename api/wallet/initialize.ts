@@ -1,23 +1,21 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import {
-  initiateUserControlledWalletsClient,
-  Blockchain,
-} from '@circle-fin/user-controlled-wallets'
+import { Blockchain } from '@circle-fin/user-controlled-wallets'
+import { getCircle, rateLimited, noStore, userTokenFrom, fail } from '../_lib/guard'
 
 // Same network switch as the frontend: VITE_NETWORK=mainnet selects Arc Mainnet.
 const ARC_CHAIN = process.env.VITE_NETWORK === 'mainnet' ? Blockchain.Arc : Blockchain.ArcTestnet
 
-const circleClient = initiateUserControlledWalletsClient({
-  apiKey: process.env.CIRCLE_API_KEY!,
-})
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  noStore(res)
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
+  if (rateLimited(req, res, 'initialize', 20)) return
+  const userToken = userTokenFrom(req, (req.body as { userToken?: unknown } | undefined)?.userToken)
+  if (!userToken) return res.status(400).json({ error: 'userToken required' })
+  const circleClient = getCircle(res)
+  if (!circleClient) return
 
   try {
-    const { userToken } = req.body as { userToken: string }
-    if (!userToken) return res.status(400).json({ error: 'userToken required' })
-
     try {
       const initRes = await circleClient.createUserPinWithWallets({
         userToken,
@@ -48,6 +46,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       throw inner
     }
   } catch (e) {
-    return res.status(500).json({ error: (e as Error).message })
+    return fail(res, e)
   }
 }
