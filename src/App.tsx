@@ -145,6 +145,17 @@ function useDarkMode() {
   useState(() => {
     document.documentElement.classList.toggle('dark', dark)
   })
+  // Veltra can switch the look; it asks through this event and the person can still use the button.
+  useEffect(() => {
+    const onTheme = (e: Event) => {
+      const next = (e as CustomEvent<string>).detail === 'dark'
+      document.documentElement.classList.toggle('dark', next)
+      localStorage.setItem('fairtab_theme', next ? 'dark' : 'light')
+      setDark(next)
+    }
+    window.addEventListener('fairtab:theme', onTheme)
+    return () => window.removeEventListener('fairtab:theme', onTheme)
+  }, [])
   return { dark, toggle }
 }
 
@@ -488,8 +499,12 @@ function BillLoader({ id, filter, address: walletAddr, onVisible, onInvite, onOp
 function ReceiveView({ unifiedAddress }: { unifiedAddress?: `0x${string}` }) {
   const { address: wagmiAddr } = useAccount()
   const address = unifiedAddress ?? wagmiAddr
-  const [reqAmount, setReqAmount] = useState('')
-  const [reqMemo, setReqMemo] = useState('')
+  // Veltra can open Receive with an amount and note already filled in.
+  const [reqAmount, setReqAmount] = useState(() => {
+    const v = new URLSearchParams(window.location.search).get('amount') ?? ''
+    return /^\d+(\.\d{1,6})?$/.test(v) ? v : ''
+  })
+  const [reqMemo, setReqMemo] = useState(() => (new URLSearchParams(window.location.search).get('memo') ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').slice(0, 80))
   const [copied, setCopied] = useState(false)
   const [linkCopied, setLinkCopied] = useState(false)
 
@@ -1479,7 +1494,7 @@ export default function App() {
                 <motion.div key="receive"
                   initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }}
                   transition={{ duration: 0.18 }}>
-                  <ReceiveView unifiedAddress={address} />
+                  <ReceiveView key={location.search} unifiedAddress={address} />
                 </motion.div>
               )}
               {tab === 'swap' && (
@@ -1495,7 +1510,7 @@ export default function App() {
                 <motion.div key="commit"
                   initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }}
                   transition={{ duration: 0.18 }}>
-                  <CommitPage />
+                  <CommitPage key={location.search} />
                 </motion.div>
               )}
               {tab === 'bills' && (
@@ -1698,6 +1713,7 @@ export default function App() {
                   initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }}
                   transition={{ duration: 0.18 }}>
                   <AccountPage
+                    key={location.search}
                     address={address ?? '0x'}
                     seedSession={seedSession}
                     socialSession={socialSession}

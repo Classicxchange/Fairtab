@@ -25,7 +25,12 @@ function status(l: LiveVault | undefined): 'low' | 'ok' | 'unknown' {
 export function CommitPage() {
   const { address } = useAccount()
   const [filter, setFilter] = useState<'all' | VaultAsset>('all')
-  const [openId, setOpenId] = useState<string | null>(null)
+  // Veltra can open a vault already set to deposit or withdraw: /app/commit?vault=<id>&mode=withdraw&amount=10
+  const link = useMemo(() => new URLSearchParams(window.location.search), [])
+  const [openId, setOpenId] = useState<string | null>(() => {
+    const v = link.get('vault')
+    return v && COMMIT_VAULTS.some(x => x.id === v) ? v : null
+  })
 
   const { data: live, isError: liveFailed } = useQuery({
     queryKey: ['commit-live'],
@@ -156,7 +161,7 @@ export function CommitPage() {
         </p>
       </section>
 
-      {open && <CommitVaultSheet vault={open} live={liveFor(open.address)} liveFailed={liveFailed} onClose={() => setOpenId(null)} />}
+      {open && <CommitVaultSheet vault={open} live={liveFor(open.address)} liveFailed={liveFailed} onClose={() => setOpenId(null)} initialMode={link.get('mode') === 'withdraw' ? 'withdraw' : 'commit'} initialAmount={/^\d+(\.\d{1,6})?$/.test(link.get('amount') ?? '') ? (link.get('amount') ?? '') : ''} />}
     </div>
   )
 }

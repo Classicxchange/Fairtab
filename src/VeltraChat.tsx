@@ -13,7 +13,12 @@ import { DRAFT_KEY } from '@/CreateBillPage'
 import { BULK_DRAFT_KEY } from '@/BulkSendPage'
 
 interface Action {
-  type: 'bill' | 'send' | 'bulk' | 'swap' | 'navigate'
+  type: 'bill' | 'send' | 'bulk' | 'swap' | 'navigate' | 'commit' | 'receive' | 'fairid' | 'openBill' | 'theme'
+  vault?: string
+  mode?: string
+  memo?: string
+  name?: string
+  id?: number
   rows?: { to: string; amount: string }[]
   to?: string
   amount?: string
@@ -37,7 +42,7 @@ const SUGGESTIONS = [
 
 const TAB_PATH: Record<string, string> = {
   bills: '/app', send: '/app/send', bulk: '/app/bulk', receive: '/app/receive', swap: '/app/swap',
-  commit: '/app/commit', account: '/app/account', help: '/help',
+  commit: '/app/commit', account: '/app/account', help: '/help', support: '/support', docs: '/docs.html',
 }
 
 function actionLabel(a: Action): string {
@@ -46,6 +51,11 @@ function actionLabel(a: Action): string {
     case 'send': return a.amount ? `Open Send · ${a.amount} USDC` : 'Open Send'
     case 'bulk': return `Review bulk send · ${a.rows?.length ?? 0} wallet${(a.rows?.length ?? 0) === 1 ? '' : 's'}`
     case 'swap': return a.amount ? `Open Swap · ${a.amount} ${a.from} to ${a.to}` : `Open Swap · ${a.from} to ${a.to}`
+    case 'commit': return `${a.mode === 'withdraw' ? 'Withdraw from' : 'Commit to'} ${a.vault ? a.vault.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') : 'a vault'}${a.amount ? ` · ${a.amount}` : ''}`
+    case 'receive': return a.amount ? `Request ${a.amount} USDC` : 'Open Receive'
+    case 'fairid': return `Claim @${a.name ?? ''}`
+    case 'openBill': return `Open bill #${a.id ?? ''}`
+    case 'theme': return a.mode === 'dark' ? 'Switch to dark mode' : 'Switch to light mode'
     default: return `Open ${a.tab ?? 'screen'}`
   }
 }
@@ -105,6 +115,24 @@ export function VeltraChat({ address, onOpenBill, onGo }: {
       const q = new URLSearchParams({ from: a.from, to: a.to })
       if (a.amount) q.set('amount', a.amount)
       onGo(`/app/swap?${q.toString()}`)
+    } else if (a.type === 'commit' && a.vault) {
+      const q = new URLSearchParams({ vault: a.vault, mode: a.mode === 'withdraw' ? 'withdraw' : 'deposit' })
+      if (a.amount) q.set('amount', a.amount)
+      onGo(`/app/commit?${q.toString()}`)
+    } else if (a.type === 'receive') {
+      const q = new URLSearchParams()
+      if (a.amount) q.set('amount', a.amount)
+      if (a.memo) q.set('memo', a.memo)
+      onGo(`/app/receive${q.toString() ? `?${q.toString()}` : ''}`)
+    } else if (a.type === 'fairid' && a.name) {
+      onGo(`/app/account?claim=${encodeURIComponent(a.name)}`)
+    } else if (a.type === 'openBill' && a.id) {
+      onGo(`/app?bill=${a.id}`)
+    } else if (a.type === 'theme' && (a.mode === 'dark' || a.mode === 'light')) {
+      window.dispatchEvent(new CustomEvent('fairtab:theme', { detail: a.mode }))
+      toast.success(a.mode === 'dark' ? 'Dark mode on.' : 'Light mode on.')
+    } else if (a.type === 'navigate' && a.tab === 'docs') {
+      window.location.assign('/docs.html')
     } else if (a.type === 'navigate' && a.tab && TAB_PATH[a.tab]) {
       onGo(TAB_PATH[a.tab])
     }

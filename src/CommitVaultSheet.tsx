@@ -49,13 +49,13 @@ function errorText(err: Error): string {
   return (m.split('Details:')[1] ?? m).trim().slice(0, 180)
 }
 
-export function CommitVaultSheet({ vault, live, liveFailed, onClose }: { vault: VaultInfo; live: LiveVault | undefined; liveFailed: boolean; onClose: () => void }) {
+export function CommitVaultSheet({ vault, live, liveFailed, onClose, initialMode = 'commit', initialAmount = '' }: { vault: VaultInfo; live: LiveVault | undefined; liveFailed: boolean; onClose: () => void; initialMode?: 'commit' | 'withdraw'; initialAmount?: string }) {
   const { address } = useAccount()
   const symbol = vault.asset
   const token = (symbol === 'USDC' ? getUsdc(CHAIN_ID)?.address : EURC_ADDRESS) as `0x${string}` | undefined
   const gasBuffer = symbol === 'USDC' ? GAS_BUFFER : 0n
-  const [mode, setMode] = useState<'commit' | 'withdraw'>('commit')
-  const [amountText, setAmountText] = useState('')
+  const [mode, setMode] = useState<'commit' | 'withdraw'>(initialMode)
+  const [amountText, setAmountText] = useState(initialAmount)
   const [pendingMsg, setPendingMsg] = useState('')
   const enabled = !!address && !!token
   const liquidity = live?.liquidity ? BigInt(live.liquidity) : null

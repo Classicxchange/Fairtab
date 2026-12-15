@@ -221,7 +221,15 @@ function systemPrompt(today: string): string {
 // ---------------------------------------------------------------------------
 
 const SWAP_TOKENS = ['USDC', 'EURC', 'CIRBTC'] as const
-const NAV_TABS = ['bills', 'send', 'bulk', 'receive', 'swap', 'commit', 'account', 'help'] as const
+const NAV_TABS = ['bills', 'send', 'bulk', 'receive', 'swap', 'commit', 'account', 'help', 'support', 'docs'] as const
+/** Commit vaults Veltra may open. Keep in step with src/commitVaults.ts. */
+const COMMIT_VAULTS = [
+  ['gauntlet-usdc-balanced', 'Gauntlet USDC Balanced'], ['bitwise-rwa-usdc', 'Bitwise Premium RWA USDC'],
+  ['steakhouse-prime-usdc', 'Steakhouse Prime USDC'], ['galaxy-usdc', 'Galaxy USDC'],
+  ['gauntlet-usdc-prime', 'Gauntlet USDC Prime'], ['keyrock-prime-usdc', 'Keyrock Prime USDC'],
+  ['steakhouse-prime-eurc', 'Steakhouse Prime EURC'], ['gauntlet-eurc-prime', 'Gauntlet EURC Prime'],
+  ['galaxy-eurc', 'Galaxy EURC'],
+] as const
 const MAX_CHAT_TURNS = 10
 const MAX_REPLY_CHARS = 1000
 
@@ -345,8 +353,17 @@ function fairtabFacts(): string {
   "Security: the bills contract, FairID and the routers cannot be upgraded, and FairID and the routers have no owner and cannot change their fees. The contracts are covered by 233 automated tests including fuzz and invariant tests, plus static analysis and structured reviews. They have NOT had an independent third-party audit, so people should only use amounts they can afford to lose. Known limit of the bills contract: if a participant declines or an invite expires after others have paid, the bill can stay open until its deadline or a cancel vote. Problems can be reported by emailing support with steps to reproduce; do not post vulnerabilities publicly. The site sends security headers that block framing and content sniffing.",
   "Source code is public at github.com/Classicxchange/Fairtab, and updates are posted by @fairtab_xyz on X.",
   "",
+  "WHAT VELTRA CAN DO FOR YOU (each one opens the right screen already filled in, then the person reviews and confirms; Veltra never signs, sends or pays):",
+  "Bills: start a bill draft from a message such as split 900 USDC rent between three wallets. The people are exactly the wallets typed; the person picks the payee and confirms. To pay a share, accept or decline an invite, vote to cancel, claim a refund or a payout, Veltra opens that bill by its number (for example open bill 12) and says which button to tap there.",
+  "Send: open Send filled in with a wallet or a FairID name and an amount. Bulk send: open Bulk send with a list of wallets and amounts, or the same amount for everyone. Swap: open Swap with the two tokens and an amount (USDC, EURC, cirBTC).",
+  "Commit: open one of the nine vaults ready to commit or withdraw, optionally with an amount, for example put 100 USDC in Galaxy USDC or withdraw 20 from Keyrock Prime USDC. The person still presses the button in the vault panel; for vaults with a Fairtab fee, the fee is shown before they confirm.",
+  "Receive: open Receive with an amount and a short note already in the payment request link, ready to copy and share. FairID: open the Account page with a chosen name ready to claim (one-time 1 USDC fee, shown before confirming).",
+  "App: switch to light or dark mode, and open any screen: Bills, Send, Bulk send, Receive, Swap, Commit, Account, Help, Support or Docs.",
+  "Deep links Veltra uses: /app/commit?vault=<vault id>&mode=deposit or withdraw&amount=<number>, /app/receive?amount=<number>&memo=<note>, /app/account?claim=<name>, /app?bill=<bill number>. These only fill in screens; nothing is sent until the person confirms in their wallet or Circle window.",
+  "Veltra needs the person to be signed in to prepare these. It cannot see balances, cannot check whether a name is free or a bill is paid, and cannot sign in for anyone; the normal screens show those.",
+  "",
   "VELTRA (you):",
-  "Veltra is the Fairtab assistant. It answers questions and prepares a bill draft, a send, a bulk send or a swap, or opens a screen. It never signs or sends anything; the user reviews and confirms on the normal screen. It only uses wallet addresses and names the user typed, and amounts are calculated by code. It runs on a third-party AI service, so its answers are not financial advice.",
+  "Veltra is the Fairtab assistant. It answers questions and can prepare almost any task: a bill draft, a send, a bulk send, a swap, a Commit deposit or withdrawal in a chosen vault, a payment request link, a FairID claim, opening a specific bill to pay your share or accept an invite or vote or claim a refund, switching light or dark mode, and opening any screen including Support and Docs. It never signs or sends anything; the user reviews and confirms on the normal screen. It only uses wallet addresses and names the user typed, and amounts are calculated by code. It runs on a third-party AI service, so its answers are not financial advice.",
   "",
   'Support: people can email Fairtab support at ' + SUPPORT_EMAIL + ', read the Help page in the app, or message @fairtab_xyz on X. Never ask anyone for a PIN, security answers, seed phrase or private key.',
   'Contract addresses on Arc Mainnet (chain ID 5042, explorer https://explorer.arc.io). Copy them exactly when asked:',
@@ -418,7 +435,13 @@ function chatSystemPrompt(today: string): string {
     '  { "type": "send", "to": "<0x address or @name exactly as typed>", "amount": "<number>" }  to prepare a USDC send (to is required, amount optional),',
     `  { "type": "swap", "from": one of ${SWAP_TOKENS.join('/')}, "to": one of ${SWAP_TOKENS.join('/')}, "amount": "<number or empty>" }  to prepare a swap,`,
     '  { "type": "bulk", "rows": [{ "to": "<0x address or @name exactly as typed>", "amount": "<number, only if that person has their own amount>" }], "amount": "<number, only when everyone gets the same amount>" }  to prepare a bulk send to several wallets. List EVERY recipient the user named and nobody else. Never add the user\'s own wallet, and never add, drop or change an amount,',
-    `  { "type": "navigate", "tab": one of ${NAV_TABS.join('/')} }  to open a screen. }`,
+    `  { "type": "commit", "vault": one of ${COMMIT_VAULTS.map(v => v[0]).join('/')}, "mode": "deposit" or "withdraw", "amount": "<number or empty>" }  to open a Commit vault ready to deposit or withdraw (vault names: ${COMMIT_VAULTS.map(v => v[1]).join(', ')}),`,
+    '  { "type": "receive", "amount": "<number or empty>", "memo": "<short note or empty>" }  to prepare a payment request link on the Receive screen,',
+    '  { "type": "fairid", "name": "<3 to 20 letters, numbers or underscores>" }  to open the Account page ready to claim that FairID name,',
+    '  { "type": "openBill", "id": <bill number the user mentioned> }  to open one bill, for example to pay a share, accept an invite, vote to cancel or claim a refund there,',
+    '  { "type": "theme", "mode": "dark" or "light" }  to switch the look of the app,',
+    `  { "type": "navigate", "tab": one of ${NAV_TABS.join('/')} }  to open a screen (support is the Veltra Support page, docs is the technical documentation). }`,
+    'Pick the action that matches the task. Veltra can prepare every task in Fairtab, but only the person can confirm and sign it: bills, sends, bulk sends, swaps, Commit deposits and withdrawals, payment requests, FairID claims, and opening a bill to pay, accept, vote or claim. Never claim you did the transaction yourself.',
     'When you set an action, say the user can tap the button below to review it and that nothing happens until they confirm.',
     'If details are missing (who to send to, how much), ask a short question and set action to null.',
     'Plain sends, bulk sends, receiving and swaps have no Fairtab fee, so do not mention a Fairtab fee for them unless asked. Only Commit deposits and claiming a FairID carry a Fairtab fee.',
@@ -457,7 +480,12 @@ async function callLlm(
 }
 
 export interface ChatAction {
-  type: 'bill' | 'send' | 'bulk' | 'swap' | 'navigate'
+  type: 'bill' | 'send' | 'bulk' | 'swap' | 'navigate' | 'commit' | 'receive' | 'fairid' | 'openBill' | 'theme'
+  vault?: string
+  mode?: string
+  memo?: string
+  name?: string
+  id?: number
   rows?: { to: string; amount: string }[]
   to?: string
   amount?: string
@@ -515,6 +543,28 @@ export function validateAction(raw: unknown, userText: string): ChatAction | nul
       if (!(SWAP_TOKENS as readonly string[]).includes(from) || !(SWAP_TOKENS as readonly string[]).includes(to) || from === to) return null
       return { type: 'swap', from, to, amount: amountOk(a.amount, 8, 1_000_000_000) }
     }
+    case 'commit': {
+      const vault = typeof a.vault === 'string' ? a.vault.trim().toLowerCase() : ''
+      if (!COMMIT_VAULTS.some(([id]) => id === vault)) return null
+      const mode = a.mode === 'withdraw' ? 'withdraw' : 'deposit'
+      return { type: 'commit', vault, mode, amount: amountOk(a.amount, 6, MAX_TOTAL_USDC) }
+    }
+    case 'receive': {
+      const memo = typeof a.memo === 'string' ? a.memo.replace(/[\u0000-\u001f\u007f<>]/g, ' ').trim().slice(0, 80) : ''
+      return { type: 'receive', amount: amountOk(a.amount, 6, MAX_TOTAL_USDC), memo }
+    }
+    case 'fairid': {
+      const name = typeof a.name === 'string' ? a.name.trim().replace(/^@/, '').toLowerCase() : ''
+      return /^[a-z0-9_]{3,20}$/.test(name) ? { type: 'fairid', name } : null
+    }
+    case 'openBill': {
+      const id = typeof a.id === 'number' ? a.id : Number(a.id)
+      // The number must come from the person's own message, never from the model.
+      if (!Number.isInteger(id) || id < 1 || id > 1_000_000_000 || !new RegExp(`(^|\\D)${id}(\\D|$)`).test(userText)) return null
+      return { type: 'openBill', id }
+    }
+    case 'theme':
+      return a.mode === 'dark' || a.mode === 'light' ? { type: 'theme', mode: a.mode } : null
     case 'navigate':
       return typeof a.tab === 'string' && (NAV_TABS as readonly string[]).includes(a.tab) ? { type: 'navigate', tab: a.tab } : null
     default:

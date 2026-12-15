@@ -23,7 +23,11 @@ function errorText(err: Error): string {
 export function FairIDCard({ address }: { address: string }) {
   const wallet = address as `0x${string}`
   const chainId = arcChain.id
-  const [input, setInput] = useState('')
+  // Veltra can open the Account page with a name ready to claim: /app/account?claim=name
+  const [input, setInput] = useState(() => {
+    const v = (new URLSearchParams(window.location.search).get('claim') ?? '').toLowerCase()
+    return /^[a-z0-9_]{3,20}$/.test(v) ? v : ''
+  })
   const [moveTo, setMoveTo] = useState('')
   const [acceptFrom, setAcceptFrom] = useState('')
   const [pending, setPending] = useState('')
