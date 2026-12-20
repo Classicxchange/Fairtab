@@ -188,6 +188,26 @@ async function circleFrameReport(): Promise<string> {
     lines.push('1. Circle reachable: NO (the request was blocked or failed)')
   }
 
+  // The helper page also needs its own scripts and Google Fonts. Test each address on its own.
+  const probe = async (url: string): Promise<string> => {
+    const ctl = new AbortController()
+    const timer = setTimeout(() => ctl.abort(), 7000)
+    const t = performance.now()
+    try {
+      await fetch(url, { mode: 'no-cors', cache: 'no-store', signal: ctl.signal })
+      return `yes (${Math.round(performance.now() - t)} ms)`
+    } catch (e) {
+      return (e as Error)?.name === 'AbortError' ? 'TIMED OUT (no answer in 7 s)' : 'BLOCKED'
+    } finally { clearTimeout(timer) }
+  }
+  const origin = `${window.location.protocol}//${window.location.host}`
+  const probes = Promise.all([
+    probe(`${CIRCLE_FRAME_URL}/device-id?origin=${origin}`),
+    probe(`${CIRCLE_FRAME_URL}/_next/static/chunks/probe.js`),
+    probe('https://fonts.googleapis.com/css2?family=Inter'),
+    probe('https://fonts.gstatic.com/'),
+  ])
+
   const frame = await new Promise<string>(resolve => {
     const f = document.createElement('iframe')
     f.style.display = 'none'
@@ -206,6 +226,10 @@ async function circleFrameReport(): Promise<string> {
       : '2. Circle frame answered: NO (it did not load)'), 8000)
   })
   lines.push(frame)
+  const [pageAddr, scriptAddr, fontsCss, fontsFiles] = await probes
+  lines.push(`   Helper page address: ${pageAddr}`)
+  lines.push(`   Helper scripts address: ${scriptAddr}`)
+  lines.push(`   Google Fonts: ${fontsCss}; font files: ${fontsFiles}`)
 
   let storage = 'yes'
   try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t') } catch { storage = 'NO' }
