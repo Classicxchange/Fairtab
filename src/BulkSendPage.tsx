@@ -273,7 +273,7 @@ export function BulkSendPage() {
         </div>
 
         <div className="grid grid-cols-2 gap-1 rounded-xl p-1" style={{ background: 'var(--surface-strong)' }}>
-          {([['lines', 'Amount per wallet'], ['same', 'Same amount for all']] as const).map(([id, label]) => (
+          {([['lines', 'Amount per line'], ['same', 'Same amount for all']] as const).map(([id, label]) => (
             <button key={id} onClick={() => switchMode(id)} disabled={sending}
               className="rounded-lg py-2 text-xs font-semibold"
               style={{ background: mode === id ? 'var(--accent-fill)' : 'transparent', color: mode === id ? '#fff' : 'var(--subtle)' }}>
@@ -291,7 +291,7 @@ export function BulkSendPage() {
           </div>
         )}
 
-        {showPaste ? (
+        {mode === 'same' || showPaste ? (
           <textarea value={text} onChange={e => setText(e.target.value)} disabled={sending} rows={7} spellCheck={false}
             placeholder={mode === 'lines' ? '0x1234… 5\n@tunde 12.50\n0xabcd…, 3' : '0x1234…\n@tunde\n0xabcd…'}
             className="w-full rounded-xl px-3 py-2.5 font-mono text-base sm:text-xs outline-none resize-y"
@@ -335,10 +335,12 @@ export function BulkSendPage() {
         )}
         <div className="flex items-center justify-between gap-2">
           <p className="text-[11px]" style={{ color: 'var(--subtle)' }}>
-            {mode === 'lines' ? 'A wallet or @name and an amount for each row.' : 'One wallet or @name per row.'} Up to {MAX_ROWS}.
-            {' '}<button onClick={() => setShowPaste(v => !v)} className="font-semibold underline" style={{ color: 'var(--accent)' }}>
-              {showPaste ? 'Back to boxes' : 'Paste a list'}
-            </button>
+            {mode === 'lines' ? 'A wallet or @name and an amount for each row.' : 'One wallet or @name per line.'} Up to {MAX_ROWS}.
+            {mode === 'lines' && (
+              <>{' '}<button onClick={() => setShowPaste(v => !v)} className="font-semibold underline" style={{ color: 'var(--accent)' }}>
+                {showPaste ? 'Back to boxes' : 'Paste a list'}
+              </button></>
+            )}
           </p>
           <button onClick={() => fileRef.current?.click()} className="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold"
             style={{ background: 'var(--surface-muted)', border: '1px solid var(--border)', color: 'var(--ink)' }}>
