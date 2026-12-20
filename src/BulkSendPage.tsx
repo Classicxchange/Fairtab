@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAccount, usePublicClient, useReadContract, useWriteContract } from 'wagmi'
 import { useQuery } from '@tanstack/react-query'
 import { decodeFunctionResult, encodeFunctionData, erc20Abi, formatUnits, parseAbi } from 'viem'
-import { CheckCircle2, ExternalLink, FileUp, Loader2, ShieldCheck, Users, XCircle } from 'lucide-react'
+import { CheckCircle2, ExternalLink, FileUp, Loader2, Plus, ShieldCheck, Users, X, XCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { TokenUSDC } from '@web3icons/react'
 import { arcChain } from '@/config'
@@ -199,6 +199,34 @@ export function BulkSendPage() {
     void refetchBalance()
   }
 
+  // The list is edited as rows: one box for the wallet or @name, one for the amount.
+  // The text below is still the single source of truth, one line per row, so CSV upload,
+  // Veltra drafts and the review table all keep working unchanged.
+  const [showPaste, setShowPaste] = useState(false)
+  const uiLines = useMemo(() => {
+    const l = text.split(/\r?\n/)
+    while (l.length < 2) l.push('')
+    return l
+  }, [text])
+  const lineParts = (line: string) => {
+    const p = line.trim().split(/[\s,;\t]+/).filter(Boolean)
+    return { to: p[0] === '?' ? '' : (p[0] ?? ''), amount: p[1] ?? '' }
+  }
+  const buildLine = (to: string, amount: string) => {
+    const t = to.replace(/\s+/g, '')
+    const a = amount.trim()
+    if (mode === 'same') return t
+    if (!t && !a) return ''
+    return `${t || '?'} ${a}`.trimEnd()
+  }
+  const setRow = (i: number, to: string, amount: string) => {
+    const arr = [...uiLines]
+    arr[i] = buildLine(to, amount)
+    setText(arr.join('\n'))
+  }
+  const removeRow = (i: number) => setText(uiLines.filter((_, k) => k !== i).join('\n'))
+  const addRow = () => { if (uiLines.length < MAX_ROWS) setText([...uiLines, ''].join('\n')) }
+
   const switchMode = (next: Mode) => {
     if (next === mode) return
     if (next === 'same') {
@@ -245,7 +273,7 @@ export function BulkSendPage() {
         </div>
 
         <div className="grid grid-cols-2 gap-1 rounded-xl p-1" style={{ background: 'var(--surface-strong)' }}>
-          {([['lines', 'Amount per line'], ['same', 'Same amount for all']] as const).map(([id, label]) => (
+          {([['lines', 'Amount per wallet'], ['same', 'Same amount for all']] as const).map(([id, label]) => (
             <button key={id} onClick={() => switchMode(id)} disabled={sending}
               className="rounded-lg py-2 text-xs font-semibold"
               style={{ background: mode === id ? 'var(--accent-fill)' : 'transparent', color: mode === id ? '#fff' : 'var(--subtle)' }}>
@@ -263,13 +291,54 @@ export function BulkSendPage() {
           </div>
         )}
 
-        <textarea value={text} onChange={e => setText(e.target.value)} disabled={sending} rows={7} spellCheck={false}
-          placeholder={mode === 'lines' ? '0x1234… 5\n@tunde 12.50\n0xabcd…, 3' : '0x1234…\n@tunde\n0xabcd…'}
-          className="w-full rounded-xl px-3 py-2.5 font-mono text-base sm:text-xs outline-none resize-y"
-          style={{ background: 'var(--surface-muted)', border: '1px solid var(--border)', color: 'var(--ink)' }} />
+        {showPaste ? (
+          <textarea value={text} onChange={e => setText(e.target.value)} disabled={sending} rows={7} spellCheck={false}
+            placeholder={mode === 'lines' ? '0x1234… 5\n@tunde 12.50\n0xabcd…, 3' : '0x1234…\n@tunde\n0xabcd…'}
+            className="w-full rounded-xl px-3 py-2.5 font-mono text-base sm:text-xs outline-none resize-y"
+            style={{ background: 'var(--surface-muted)', border: '1px solid var(--border)', color: 'var(--ink)' }} />
+        ) : (
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2 px-1 text-[10px] font-semibold uppercase tracking-wide" style={{ color: 'var(--subtle)' }}>
+              <span className="w-5 shrink-0" />
+              <span className="min-w-0 flex-1">Wallet or @name</span>
+              {mode === 'lines' && <span className="w-24 shrink-0 sm:w-28">Amount</span>}
+              <span className="w-8 shrink-0" />
+            </div>
+            {uiLines.map((line, i) => {
+              const { to, amount } = lineParts(line)
+              return (
+                <div key={i} className="flex items-center gap-2">
+                  <span className="w-5 shrink-0 text-center text-[10px]" style={{ color: 'var(--subtle)' }}>{i + 1}</span>
+                  <input value={to} onChange={e => setRow(i, e.target.value, amount)} disabled={sending}
+                    placeholder="0x… or @name" spellCheck={false} autoCapitalize="none" autoCorrect="off" aria-label={`Wallet or name, row ${i + 1}`}
+                    className="min-w-0 flex-1 rounded-xl px-3 py-2.5 font-mono text-base sm:text-xs outline-none"
+                    style={{ background: 'var(--surface-muted)', border: '1px solid var(--border)', color: 'var(--ink)' }} />
+                  {mode === 'lines' && (
+                    <input value={amount} onChange={e => setRow(i, to, e.target.value.replace(/[^0-9.]/g, ''))} disabled={sending}
+                      inputMode="decimal" placeholder="0.00" aria-label={`Amount in USDC, row ${i + 1}`}
+                      className="w-24 shrink-0 rounded-xl px-3 py-2.5 text-right text-base sm:w-28 sm:text-sm outline-none"
+                      style={{ background: 'var(--surface-muted)', border: '1px solid var(--border)', color: 'var(--ink)' }} />
+                  )}
+                  <button onClick={() => removeRow(i)} disabled={sending} aria-label={`Remove row ${i + 1}`}
+                    className="flex size-8 shrink-0 items-center justify-center rounded-lg" style={{ color: 'var(--subtle)' }}>
+                    <X className="size-4" />
+                  </button>
+                </div>
+              )
+            })}
+            <button onClick={addRow} disabled={sending || uiLines.length >= MAX_ROWS}
+              className="flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold disabled:opacity-40"
+              style={{ background: 'var(--surface-muted)', border: '1px dashed var(--border)', color: 'var(--accent)' }}>
+              <Plus className="size-3.5" /> Add wallet
+            </button>
+          </div>
+        )}
         <div className="flex items-center justify-between gap-2">
           <p className="text-[11px]" style={{ color: 'var(--subtle)' }}>
-            {mode === 'lines' ? 'One per line: wallet or @name, then the amount.' : 'One wallet or @name per line.'} Up to {MAX_ROWS}.
+            {mode === 'lines' ? 'A wallet or @name and an amount for each row.' : 'One wallet or @name per row.'} Up to {MAX_ROWS}.
+            {' '}<button onClick={() => setShowPaste(v => !v)} className="font-semibold underline" style={{ color: 'var(--accent)' }}>
+              {showPaste ? 'Back to boxes' : 'Paste a list'}
+            </button>
           </p>
           <button onClick={() => fileRef.current?.click()} className="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold"
             style={{ background: 'var(--surface-muted)', border: '1px solid var(--border)', color: 'var(--ink)' }}>
