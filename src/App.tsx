@@ -13,6 +13,7 @@ import { BulkSendPage } from '@/BulkSendPage'
 import { HelpPage } from '@/HelpPage'
 import { SupportPage } from '@/SupportPage'
 import { AddFundsSheet } from '@/AddFundsSheet'
+import { FxSheet } from '@/FxSheet'
 import { RemindersBell } from '@/RemindersBell'
 import { buildNotices, type BillSnapshot } from '@/reminders'
 import { circleConnector, setCircleAuth, onCircleSessionExpired } from '@/circleWallet'
@@ -869,6 +870,7 @@ export default function App() {
 
   const [showCreate, setShowCreate] = useState(false)
   const [showFunds, setShowFunds] = useState(false)
+  const [showFx, setShowFx] = useState(false)
   const { data: usdcBalance } = useReadContract({
     address: USDC_ADDRESS, abi: erc20Abi, functionName: 'balanceOf',
     args: address ? [address] : undefined,
@@ -1213,6 +1215,7 @@ export default function App() {
       )}
 
       {showFunds && address && <AddFundsSheet address={address} onClose={() => setShowFunds(false)} />}
+      {showFx && <FxSheet onClose={() => setShowFx(false)} />}
 
       {/* ── Help page ── public, no sign-in needed ── */}
       {location.pathname === '/help' && (
@@ -1338,6 +1341,7 @@ export default function App() {
                 onHelp={() => { void navigate('/help') }}
                 onSupport={() => { void navigate('/support') }}
                 onAddFunds={() => setShowFunds(true)}
+                onConverter={() => setShowFx(true)}
                 onSignOut={() => {
                   const uid = socialSession?.googleUid
                   setSeedSession(null)

@@ -9,7 +9,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Copy, CheckCircle2, LogOut, Settings, ChevronDown,
-  Wallet, ExternalLink, BookText, MessagesSquare, Coins,
+  Wallet, ExternalLink, BookText, MessagesSquare, Coins, Banknote,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useDisconnectAll } from '@/useDisconnectAll'
@@ -24,12 +24,13 @@ interface Props {
   onHelp?: () => void
   onSupport?: () => void
   onAddFunds?: () => void
+  onConverter?: () => void
   onSignOut: () => void
 }
 
 import { useFairIdName } from '@/useFairIdName'
 
-export function WalletDropdown({ address, onGoToAccount, onHelp, onSupport, onAddFunds, onSignOut }: Props) {
+export function WalletDropdown({ address, onGoToAccount, onHelp, onSupport, onAddFunds, onConverter, onSignOut }: Props) {
   const [open, setOpen]   = useState(false)
   const [copied, setCopied] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -166,6 +167,18 @@ export function WalletDropdown({ address, onGoToAccount, onHelp, onSupport, onAd
                 >
                   <Coins className="size-4 shrink-0" style={{ color: 'var(--subtle)' }} />
                   Add USDC
+                </button>
+              )}
+              {onConverter && (
+                <button
+                  onClick={() => { setOpen(false); onConverter() }}
+                  className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all text-left"
+                  style={{ color: 'var(--ink-2)' }}
+                  onMouseEnter={e => (e.currentTarget.style.background = 'var(--surface-muted)')}
+                  onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                >
+                  <Banknote className="size-4 shrink-0" style={{ color: 'var(--subtle)' }} />
+                  Currency converter
                 </button>
               )}
               {onHelp && (
