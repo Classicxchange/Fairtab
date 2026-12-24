@@ -28,6 +28,7 @@ import { usdcDecimalsFor } from '@/onchain-money'
 import { arcChain } from '@/config'
 import artifact from '../contracts/out/HouseholdBillSplitter.sol/HouseholdBillSplitter.json'
 import { IS_MAINNET } from '@/config'
+import { FxConverter } from '@/FxConverter'
 
 const TESTNET_CONTRACT = '0x9c87ba9e35c1b986ab97174e1192badf44fb03a5' as const
 const MAINNET_CONTRACT = '0xcd1dcf79d9bbf3246a21da10aecabde66fb47d08' as const
@@ -517,6 +518,7 @@ export function CreateBillPage({ onClose, onCreated, onSuccess, seedSession, onU
                     </button>
                   ))}
                 </div>
+                <FxConverter currentTotal={totalAmount} onUse={setTotalAmount} />
               </div>
 
               {/* Deadline — collapsed into advanced */}

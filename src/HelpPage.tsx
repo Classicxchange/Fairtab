@@ -23,6 +23,10 @@ const FAQ: { q: string; a: string }[] = [
     a: 'Fairtab splits shared bills (rent, utilities, subscriptions, dinners) between people and settles them in USDC on the Arc network. A smart contract holds the money until the bill is fully paid, so nobody has to chase anyone.',
   },
   {
+    q: 'My bill is in naira, euros or another currency. How much is that in USDC?',
+    a: 'When you create a bill, open "Bill in another currency? Convert it to USDC" under the total. Choose your currency, type the amount, and Fairtab shows the USDC amount with the rate it used and the date of that rate. Tap "Use ... USDC as the total" to fill it in. Rates are daily market rates, shown as a guide and not a bank quote. USDC follows the US dollar, so your bank or exchange may give a slightly different rate. If you need an exact figure, agree the USDC amount with the group before you create the bill.',
+  },
+  {
     q: 'Can I delete an expired or cancelled bill from my list?',
     a: 'You can remove it from your own list. On a cancelled bill, or one past its deadline, tap the bin icon on the right of the row. A bill is not deleted from the blockchain, so it stays there for everyone else, and the bin only shows once you have nothing left to claim on it. Removed bills move to a Hidden tab, where you can tap Restore to bring one back. The choice is saved in this browser only.',
   },
