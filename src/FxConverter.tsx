@@ -4,7 +4,8 @@
  */
 import { useMemo, useState } from 'react'
 import { ArrowLeftRight, ChevronDown, ChevronUp, Loader2, RefreshCw } from 'lucide-react'
-import { FX_CURRENCIES, defaultCurrency, fmtMoney, localToUsdc, rememberCurrency, useFxRates, usdcToLocal } from '@/fx'
+import { FxNote } from '@/FxNote'
+import { FX_CURRENCIES, ratesAsOf, defaultCurrency, fmtMoney, localToUsdc, rememberCurrency, useFxRates, usdcToLocal } from '@/fx'
 
 export function FxConverter({ currentTotal, onUse }: { currentTotal: string; onUse: (usdc: string) => void }) {
   const [open, setOpen] = useState(false)
@@ -24,7 +25,7 @@ export function FxConverter({ currentTotal, onUse }: { currentTotal: string; onU
 
   const totalNum = Number(currentTotal)
   const totalInLocal = rate && Number.isFinite(totalNum) && totalNum > 0 ? usdcToLocal(totalNum, rate) : null
-  const updated = data ? new Date(data.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''
+  const asOf = data ? ratesAsOf(data) : ''
 
   return (
     <div style={{ borderTop: '1px solid var(--border)' }}>
@@ -80,7 +81,7 @@ export function FxConverter({ currentTotal, onUse }: { currentTotal: string; onU
                 {usdc === null ? '0.00' : usdcText} <span className="text-sm font-semibold" style={{ color: 'var(--subtle)' }}>USDC</span>
               </p>
               <p className="mt-1 text-[11px] tabular-nums" style={{ color: 'var(--muted)' }}>
-                1 USDC ≈ {fmtMoney(code, rate)} · rates for {updated}
+                1 USDC ≈ {fmtMoney(code, rate)} · {asOf}
               </p>
             </div>
           )}
@@ -98,16 +99,7 @@ export function FxConverter({ currentTotal, onUse }: { currentTotal: string; onU
               Your current total, {currentTotal} USDC, is about {fmtMoney(code, totalInLocal)}.
             </p>
           )}
-
-          {data && (
-            <p className="text-[11px] leading-relaxed" style={{ color: 'var(--subtle)' }}>
-              Daily market rates, shown as a guide and not a bank quote. USDC follows the US dollar, so your bank or
-              exchange may give a slightly different rate.{' '}
-              {data.source === 'ExchangeRate-API'
-                ? <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" className="underline">Rates by ExchangeRate-API</a>
-                : 'Rates by currency-api.'}
-            </p>
-          )}
+          {data && <FxNote data={data} />}
         </div>
       )}
     </div>

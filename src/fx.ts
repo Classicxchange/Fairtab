@@ -59,9 +59,10 @@ export function fmtMoney(code: string, n: number): string {
   }
 }
 
-/** Fetches the daily rates once and keeps them for 15 minutes, so reopening the panel is instant. */
+/** Fetches the rates and keeps them for 5 minutes, so reopening the panel is instant. While a converter stays open it refreshes every 30 minutes. */
 let cache: { at: number; data: FxData } | null = null
-const FRESH_MS = 15 * 60 * 1000
+const FRESH_MS = 5 * 60 * 1000
+const REFRESH_MS = 30 * 60 * 1000
 
 export function useFxRates(enabled: boolean) {
   const [data, setData] = useState<FxData | null>(cache?.data ?? null)
@@ -85,6 +86,21 @@ export function useFxRates(enabled: boolean) {
     return () => { live = false }
   }, [enabled, tick])
 
+  useEffect(() => {
+    if (!enabled) return
+    const id = setInterval(() => setTick(t => t + 1), REFRESH_MS)
+    return () => clearInterval(id)
+  }, [enabled])
+
   const loading = enabled && !data && !failed
   return { data, loading, failed, retry: () => { setFailed(false); setTick(t => t + 1) } }
+}
+
+/** "rates for 24 Dec 2026" for the daily sources, "rates as of 24 Dec, 14:32" for the live one. */
+export function ratesAsOf(d: FxData): string {
+  const dt = new Date(d.updated)
+  if (d.source === 'Coinbase') {
+    return `rates as of ${dt.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`
+  }
+  return `rates for ${dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`
 }

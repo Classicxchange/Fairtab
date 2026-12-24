@@ -5,7 +5,8 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeftRight, Banknote, CheckCircle2, Copy, Loader2, RefreshCw, X } from 'lucide-react'
-import { FX_CURRENCIES, defaultCurrency, fmtMoney, localToUsdc, rememberCurrency, useFxRates, usdcToLocal } from '@/fx'
+import { FxNote } from '@/FxNote'
+import { FX_CURRENCIES, ratesAsOf, defaultCurrency, fmtMoney, localToUsdc, rememberCurrency, useFxRates, usdcToLocal } from '@/fx'
 
 export function FxSheet({ onClose }: { onClose: () => void }) {
   const [toUsdc, setToUsdc] = useState(true) // true: own currency -> USDC, false: USDC -> own currency
@@ -28,7 +29,7 @@ export function FxSheet({ onClose }: { onClose: () => void }) {
     return Number.isFinite(v) && v > 0 && v <= 1_000_000_000_000 ? v : null
   }, [rate, amount, n, toUsdc])
   const resultText = result === null ? '' : result.toFixed(2)
-  const updated = data ? new Date(data.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''
+  const asOf = data ? ratesAsOf(data) : ''
 
   const copy = () => {
     if (!resultText) return
@@ -115,7 +116,7 @@ export function FxSheet({ onClose }: { onClose: () => void }) {
                   : fmtMoney(code, result ?? 0)}
               </p>
               <p className="mt-2 flex items-center gap-1.5 text-[11px] tabular-nums" style={{ color: 'var(--muted)' }}>
-                <ArrowLeftRight className="size-3 shrink-0" /> 1 USDC ≈ {fmtMoney(code, rate)} · rates for {updated}
+                <ArrowLeftRight className="size-3 shrink-0" /> 1 USDC ≈ {fmtMoney(code, rate)} · {asOf}
               </p>
             </div>
           )}
@@ -127,16 +128,7 @@ export function FxSheet({ onClose }: { onClose: () => void }) {
               {copied ? <><CheckCircle2 className="size-4" /> Copied {resultText}</> : <><Copy className="size-4" /> Copy {resultText}{toUsdc ? ' USDC' : ` ${code}`}</>}
             </button>
           )}
-
-          {data && (
-            <p className="text-[11px] leading-relaxed" style={{ color: 'var(--subtle)' }}>
-              Daily market rates, shown as a guide and not a bank quote. USDC follows the US dollar, so your bank or
-              exchange may give a slightly different rate.{' '}
-              {data.source === 'ExchangeRate-API'
-                ? <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" className="underline">Rates by ExchangeRate-API</a>
-                : 'Rates by currency-api.'}
-            </p>
-          )}
+          {data && <FxNote data={data} />}
         </div>
       </div>
     </div>

@@ -24,7 +24,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'My bill is in naira, euros or another currency. How much is that in USDC?',
-    a: 'When you create a bill, open "Bill in another currency? Convert it to USDC" under the total. Choose your currency, type the amount, and Fairtab shows the USDC amount with the rate it used and the date of that rate. Tap "Use ... USDC as the total" to fill it in. Rates are daily market rates, shown as a guide and not a bank quote. USDC follows the US dollar, so your bank or exchange may give a slightly different rate. You can also open the Currency converter from the menu at the top (tap your wallet address), anywhere in the app. It converts both ways, to USDC and from USDC, and has a Copy button. If you need an exact figure, agree the USDC amount with the group before you create the bill.',
+    a: 'When you create a bill, open "Bill in another currency? Convert it to USDC" under the total. Choose your currency, type the amount, and Fairtab shows the USDC amount with the rate it used and the date of that rate. Tap "Use ... USDC as the total" to fill it in. Rates are market rates that Fairtab refreshes about every 30 minutes, shown with the time they were taken, as a guide and not a bank quote. USDC follows the US dollar, so your bank or exchange may give a slightly different rate. You can also open the Currency converter from the menu at the top (tap your wallet address), anywhere in the app. It converts both ways, to USDC and from USDC, and has a Copy button. If you need an exact figure, agree the USDC amount with the group before you create the bill.',
   },
   {
     q: 'Can I delete an expired or cancelled bill from my list?',
